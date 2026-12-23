@@ -31,7 +31,9 @@ agent-browser install --with-deps    # Linux 전용, 실패 시 에러
 
 설치 없이 1회성으로 실행하려면 `npx agent-browser <command>` 또는 `pnpm dlx agent-browser <command>`.
 
-`doctor`가 실패를 보고하면 `agent-browser doctor --fix`로 파괴적 복구(Chrome 재설치, 오래된 상태 파일 정리, 암호화 키 생성)까지 수행. 자동화 스크립트에서는 `--json`으로 결과를 파싱.
+`~/.agent-browser/config.json`에 `executablePath`가 있으면 그 브라우저를 쓰므로 `agent-browser install`은 건너뛴다. 이때 `doctor`의 Chrome 항목은 실제로 쓰는 브라우저가 아니라 자체 설치본을 보여 줄 수 있다.
+
+`doctor`가 실패를 보고하면 항목마다 나오는 `fix:` 안내를 먼저 따른다. `agent-browser doctor --fix`는 Chrome을 다시 설치하고 암호화 키를 만들며, **30일 넘은 상태 파일(`--restore`로 저장한 로그인)을 지운다.** `agent-browser state list`로 지워질 파일을 확인해 사용자에게 알리고, 승인받은 뒤에만 실행한다. 자동화 스크립트에서는 `--json`으로 결과를 파싱.
 
 ### Windows (PowerShell / CMD)
 
@@ -231,7 +233,7 @@ agent-browser tab t2                    # switch to tab t2
 | Element not in snapshot | Scroll down, then re-snapshot |
 | Click does nothing | Overlay blocking — find + dismiss it first |
 | Fill doesn't work | `agent-browser focus @e1` then `keyboard inserttext "text"` |
-| Chrome/daemon 관련 오류 | `agent-browser doctor --fix` |
+| Chrome/daemon 관련 오류 | `agent-browser doctor`로 진단한다(오래된 daemon 파일은 이때 자동 정리). `--fix`는 저장된 로그인을 지울 수 있으므로 [Install](#install)의 확인 절차를 거친다 |
 
 ## Platform Notes
 
